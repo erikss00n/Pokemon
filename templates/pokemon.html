@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{{ pokemon.nombre }} — PokéArena</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Exo+2:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+:root { --bg:#0a0a0f; --surface:#12121a; --border:#2a2a3a; --gold:#ffd700; --text:#e8e8f0; --muted:#6666aa; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Exo 2',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; padding:30px 16px; }
+.bg-grid { position:fixed; inset:0; z-index:0; background-image:linear-gradient(rgba(255,215,0,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,215,0,0.03) 1px,transparent 1px); background-size:40px 40px; }
+.card { position:relative; z-index:1; max-width:560px; margin:0 auto; background:var(--surface); border:1px solid var(--border); border-radius:24px; padding:36px; }
+.back { display:inline-flex; align-items:center; gap:8px; text-decoration:none; color:var(--muted); font-size:0.85rem; font-weight:600; letter-spacing:1px; text-transform:uppercase; margin-bottom:28px; transition:color 0.2s; }
+.back:hover { color:var(--gold); }
+.poke-header { display:flex; align-items:center; gap:24px; margin-bottom:28px; }
+.poke-img { width:130px; height:130px; object-fit:contain; filter:drop-shadow(0 0 20px rgba(255,215,0,0.3)); }
+.poke-info { flex:1; }
+.poke-id { font-family:'Press Start 2P',monospace; font-size:0.65rem; color:var(--muted); margin-bottom:6px; }
+.poke-nombre { font-family:'Press Start 2P',monospace; font-size:1.1rem; color:var(--gold); text-shadow:0 0 20px rgba(255,215,0,0.4); margin-bottom:12px; line-height:1.4; }
+.tipos { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; }
+.tipo { padding:4px 14px; border-radius:50px; font-size:0.75rem; font-weight:700; text-transform:uppercase; letter-spacing:1px; }
+.tipo-fire{background:#F08030} .tipo-water{background:#6890F0} .tipo-grass{background:#78C850} .tipo-electric{background:#F8D030;color:#333} .tipo-psychic{background:#F85888} .tipo-ice{background:#98D8D8;color:#333} .tipo-dragon{background:#7038F8} .tipo-dark{background:#705848} .tipo-fairy{background:#EE99AC;color:#333} .tipo-normal{background:#A8A878} .tipo-fighting{background:#C03028} .tipo-flying{background:#A890F0} .tipo-poison{background:#A040A0} .tipo-ground{background:#E0C068;color:#333} .tipo-rock{background:#B8A038} .tipo-bug{background:#A8B820} .tipo-ghost{background:#705898} .tipo-steel{background:#B8B8D0;color:#333}
+.medidas { display:flex; gap:20px; }
+.medida .val { font-size:1rem; font-weight:700; color:var(--gold); }
+.medida .lbl { font-size:0.72rem; color:var(--muted); text-transform:uppercase; letter-spacing:1px; }
+.section-title { font-family:'Press Start 2P',monospace; font-size:0.6rem; color:var(--muted); letter-spacing:3px; text-transform:uppercase; margin:24px 0 14px; }
+.stat-row { display:flex; align-items:center; gap:10px; margin-bottom:9px; }
+.stat-name { width:120px; font-size:0.78rem; color:var(--muted); text-transform:capitalize; }
+.stat-val { width:32px; font-size:0.85rem; font-weight:700; text-align:right; }
+.bar-bg { flex:1; background:rgba(255,255,255,0.07); border-radius:50px; height:7px; overflow:hidden; }
+.bar-fill { height:100%; border-radius:50px; background:linear-gradient(90deg,var(--gold),#ff8800); }
+.habs { display:flex; flex-wrap:wrap; gap:8px; }
+.hab { padding:5px 14px; background:rgba(255,255,255,0.05); border:1px solid var(--border); border-radius:50px; font-size:0.8rem; }
+.actions { display:flex; gap:10px; margin-top:28px; flex-wrap:wrap; }
+.btn { padding:12px 22px; border-radius:10px; text-decoration:none; font-family:'Exo 2',sans-serif; font-weight:700; font-size:0.85rem; text-transform:uppercase; letter-spacing:1px; transition:all 0.2s; text-align:center; }
+.btn-outline { background:transparent; border:1px solid var(--border); color:var(--muted); }
+.btn-outline:hover { border-color:var(--gold); color:var(--gold); }
+.btn-filled { background:var(--gold); border:none; color:#000; cursor:pointer; }
+.btn-filled:hover { background:#ffe033; transform:scale(1.03); }
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="card">
+  <a class="back" href="/">← Volver</a>
+  <div class="poke-header">
+    <img class="poke-img" src="{{ pokemon.imagen }}" alt="{{ pokemon.nombre }}">
+    <div class="poke-info">
+      <p class="poke-id">#{{ "%03d"|format(pokemon.id) }}</p>
+      <h1 class="poke-nombre">{{ pokemon.nombre }}</h1>
+      <div class="tipos">
+        {% for t in pokemon.tipos %}
+          <span class="tipo tipo-{{ t }}">{{ t }}</span>
+        {% endfor %}
+      </div>
+      <div class="medidas">
+        <div class="medida"><div class="val">{{ pokemon.altura }}m</div><div class="lbl">Altura</div></div>
+        <div class="medida"><div class="val">{{ pokemon.peso }}kg</div><div class="lbl">Peso</div></div>
+      </div>
+    </div>
+  </div>
+
+  <p class="section-title">📊 Estadísticas Base</p>
+  {% for nombre_stat, val in pokemon.stats.items() %}
+  <div class="stat-row">
+    <span class="stat-name">{{ nombre_stat.replace("-"," ") }}</span>
+    <span class="stat-val">{{ val }}</span>
+    <div class="bar-bg"><div class="bar-fill" style="width:{{ [val,150]|min / 150 * 100 }}%"></div></div>
+  </div>
+  {% endfor %}
+
+  <p class="section-title">✨ Habilidades</p>
+  <div class="habs">
+    {% for h in pokemon.habilidades %}
+      <span class="hab">{{ h }}</span>
+    {% endfor %}
+  </div>
+
+  <div class="actions">
+    <a class="btn btn-outline" href="/">🔍 Buscar otro</a>
+    <a class="btn btn-filled" href="/batalla">⚔️ Ir a Batalla</a>
+  </div>
+</div>
+</body>
+</html>

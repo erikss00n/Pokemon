@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Daño — PokéArena</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Exo+2:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+:root { --bg:#0a0a0f; --surface:#12121a; --border:#2a2a3a; --gold:#ffd700; --red:#ff4444; --blue:#4488ff; --text:#e8e8f0; --muted:#6666aa; }
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Exo 2',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; padding:24px 16px; }
+.bg-grid { position:fixed; inset:0; z-index:0; background-image:linear-gradient(rgba(255,215,0,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,215,0,0.03) 1px,transparent 1px); background-size:40px 40px; }
+.wrapper { position:relative; z-index:1; max-width:700px; margin:0 auto; }
+.back { display:inline-flex; align-items:center; gap:8px; text-decoration:none; color:var(--muted); font-size:0.82rem; font-weight:600; letter-spacing:1px; text-transform:uppercase; margin-bottom:24px; transition:color 0.2s; }
+.back:hover { color:var(--gold); }
+.page-title { font-family:'Press Start 2P',monospace; font-size:clamp(0.7rem,2.5vw,1rem); color:var(--gold); text-align:center; margin-bottom:30px; text-shadow:0 0 30px rgba(255,215,0,0.4); }
+.card { background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:30px; margin-bottom:20px; }
+.sec-label { font-family:'Press Start 2P',monospace; font-size:0.55rem; color:var(--muted); letter-spacing:3px; text-transform:uppercase; margin-bottom:16px; }
+.row { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:20px; }
+.field label { font-size:0.8rem; color:var(--muted); display:block; margin-bottom:8px; font-weight:600; text-transform:uppercase; letter-spacing:1px; }
+select {
+  width:100%; padding:13px 16px;
+  background:var(--bg); border:1px solid var(--border);
+  border-radius:10px; color:var(--text);
+  font-family:'Exo 2',sans-serif; font-size:0.95rem;
+  outline:none; cursor:pointer; transition:border-color 0.2s;
+  appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236666aa' stroke-width='2' fill='none'/%3E%3C/svg%3E");
+  background-repeat:no-repeat; background-position:right 14px center;
+  padding-right:36px;
+}
+select:focus { border-color:var(--gold); }
+.def-tipos { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:8px; }
+.tipo-btn {
+  padding:6px 16px; border-radius:50px; border:1px solid var(--border);
+  background:var(--bg); color:var(--muted);
+  font-family:'Exo 2',sans-serif; font-weight:600; font-size:0.8rem;
+  cursor:pointer; transition:all 0.2s; text-transform:capitalize;
+}
+.tipo-btn.selected { border-color:var(--gold); color:var(--gold); background:rgba(255,215,0,0.08); }
+.tipo-btn:hover { border-color:var(--muted); }
+.hint { font-size:0.75rem; color:var(--muted); margin-top:6px; }
+.btn-calc { width:100%; padding:16px; background:var(--gold); border:none; border-radius:12px; color:#000; font-family:'Press Start 2P',monospace; font-size:0.65rem; letter-spacing:2px; cursor:pointer; transition:all 0.2s; margin-top:10px; }
+.btn-calc:hover { background:#ffe033; transform:scale(1.01); }
+#resultado { display:none; }
+.result-box { text-align:center; padding:28px; }
+.mult-num { font-family:'Press Start 2P',monospace; font-size:2.5rem; margin-bottom:12px; }
+.mult-x4 { color:#ff4444; text-shadow:0 0 30px rgba(255,68,68,0.5); }
+.mult-x2 { color:#ff8800; text-shadow:0 0 30px rgba(255,136,0,0.5); }
+.mult-x1 { color:var(--text); }
+.mult-half { color:var(--blue); text-shadow:0 0 30px rgba(68,136,255,0.5); }
+.mult-zero { color:var(--muted); }
+.result-msg { font-size:1.1rem; font-weight:700; margin-bottom:8px; }
+.result-sub { font-size:0.85rem; color:var(--muted); }
+
+/* Tabla de tipos */
+.tabla-card { background:var(--surface); border:1px solid var(--border); border-radius:20px; padding:30px; }
+.tipo-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(90px,1fr)); gap:8px; }
+.tipo-item { padding:8px 4px; border-radius:8px; text-align:center; font-size:0.72rem; font-weight:700; text-transform:capitalize; cursor:pointer; transition:transform 0.15s; }
+.tipo-item:hover { transform:scale(1.08); }
+.tipo-fire{background:#F08030} .tipo-water{background:#6890F0} .tipo-grass{background:#78C850} .tipo-electric{background:#F8D030;color:#333} .tipo-psychic{background:#F85888} .tipo-ice{background:#98D8D8;color:#333} .tipo-dragon{background:#7038F8} .tipo-dark{background:#705848} .tipo-fairy{background:#EE99AC;color:#333} .tipo-normal{background:#A8A878} .tipo-fighting{background:#C03028} .tipo-flying{background:#A890F0} .tipo-poison{background:#A040A0} .tipo-ground{background:#E0C068;color:#333} .tipo-rock{background:#B8A038} .tipo-bug{background:#A8B820} .tipo-ghost{background:#705898} .tipo-steel{background:#B8B8D0;color:#333}
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<div class="wrapper">
+  <a class="back" href="/">← Inicio</a>
+  <h1 class="page-title">🧮 Calculadora de Daño</h1>
+
+  <div class="card">
+    <p class="sec-label">Configura el ataque</p>
+    <div class="row">
+      <div class="field">
+        <label>Tipo de Ataque</label>
+        <select id="tipo-ataque">
+          {% for t in tipos %}
+          <option value="{{ t }}">{{ t.capitalize() }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="field">
+        <label>Tipo(s) del Defensor</label>
+        <p class="hint">Selecciona 1 o 2 tipos:</p>
+      </div>
+    </div>
+
+    <div class="def-tipos" id="def-tipos-btns">
+      {% for t in tipos %}
+      <button class="tipo-btn tipo-{{ t }}" onclick="toggleTipo('{{ t }}')" id="btn-{{ t }}">{{ t }}</button>
+      {% endfor %}
+    </div>
+
+    <button class="btn-calc" onclick="calcular()">⚡ CALCULAR EFECTIVIDAD</button>
+  </div>
+
+  <div class="card" id="resultado">
+    <div class="result-box" id="result-box"></div>
+  </div>
+
+  <div class="tabla-card">
+    <p class="sec-label" style="margin-bottom:16px">🎨 Todos los tipos</p>
+    <div class="tipo-grid">
+      {% for t in tipos %}
+      <div class="tipo-item tipo-{{ t }}" onclick="setAtaque('{{ t }}')">{{ t }}</div>
+      {% endfor %}
+    </div>
+    <p class="hint" style="margin-top:12px">Haz clic en un tipo para seleccionarlo como ataque</p>
+  </div>
+</div>
+
+<script>
+let selDef = [];
+
+function toggleTipo(t) {
+  if(selDef.includes(t)) {
+    selDef = selDef.filter(x=>x!==t);
+    document.getElementById('btn-'+t).classList.remove('selected');
+  } else {
+    if(selDef.length >= 2) {
+      const old = selDef.shift();
+      document.getElementById('btn-'+old).classList.remove('selected');
+    }
+    selDef.push(t);
+    document.getElementById('btn-'+t).classList.add('selected');
+  }
+}
+
+function setAtaque(t) {
+  document.getElementById('tipo-ataque').value = t;
+}
+
+async function calcular() {
+  if(selDef.length === 0) { alert('Selecciona al menos 1 tipo del defensor'); return; }
+  const ataque = document.getElementById('tipo-ataque').value;
+  const res = await fetch('/api/dano', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({tipo_ataque: ataque, tipos_defensor: selDef})
+  });
+  const data = await res.json();
+  const mult = data.multiplicador;
+  let cls = mult===0 ? 'mult-zero' : mult>=4 ? 'mult-x4' : mult>=2 ? 'mult-x2' : mult<1 ? 'mult-half' : 'mult-x1';
+  let multStr = mult===0 ? '0' : mult>=1 ? 'x'+mult : 'x'+mult;
+  document.getElementById('result-box').innerHTML = `
+    <div class="mult-num ${cls}">${multStr}</div>
+    <div class="result-msg">${data.mensaje}</div>
+    <div class="result-sub">
+      Ataque <strong>${ataque}</strong> vs 
+      ${selDef.map(t=>`<span style="font-weight:700">${t}</span>`).join(' + ')}
+    </div>
+  `;
+  document.getElementById('resultado').style.display='block';
+  document.getElementById('resultado').scrollIntoView({behavior:'smooth'});
+}
+</script>
+</body>
+</html>

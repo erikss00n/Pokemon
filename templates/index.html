@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PokéArena</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Exo+2:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0a0f;
+  --surface: #12121a;
+  --border: #2a2a3a;
+  --gold: #ffd700;
+  --red: #ff4444;
+  --blue: #4488ff;
+  --text: #e8e8f0;
+  --muted: #6666aa;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: 'Exo 2', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+.bg-grid {
+  position: fixed; inset: 0; z-index: 0;
+  background-image: linear-gradient(rgba(255,215,0,0.03) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(255,215,0,0.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+header {
+  position: relative; z-index: 1;
+  padding: 60px 20px 40px;
+  text-align: center;
+}
+.logo {
+  font-family: 'Press Start 2P', monospace;
+  font-size: clamp(1.5rem, 5vw, 3rem);
+  color: var(--gold);
+  text-shadow: 0 0 40px rgba(255,215,0,0.5), 0 4px 0 #996600;
+  letter-spacing: 4px;
+  margin-bottom: 12px;
+  animation: flicker 3s infinite;
+}
+@keyframes flicker {
+  0%,95%,100% { opacity:1; }
+  96% { opacity:0.8; }
+}
+.tagline { color: var(--muted); font-size: 0.95rem; letter-spacing: 2px; text-transform: uppercase; }
+
+.nav {
+  position: relative; z-index: 1;
+  display: flex; justify-content: center; gap: 16px; flex-wrap: wrap;
+  padding: 0 20px 50px;
+}
+.nav-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  padding: 20px 30px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  text-decoration: none;
+  color: var(--text);
+  font-family: 'Exo 2', sans-serif;
+  font-weight: 600;
+  font-size: 0.9rem;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  transition: all 0.25s;
+  min-width: 160px;
+}
+.nav-btn:hover {
+  border-color: var(--gold);
+  transform: translateY(-4px);
+  box-shadow: 0 8px 30px rgba(255,215,0,0.15);
+  color: var(--gold);
+}
+.nav-btn .icon { font-size: 2rem; }
+
+.search-section {
+  position: relative; z-index: 1;
+  max-width: 600px; margin: 0 auto; padding: 0 20px 80px;
+  text-align: center;
+}
+.search-section h2 {
+  font-family: 'Press Start 2P', monospace;
+  font-size: 0.8rem;
+  color: var(--muted);
+  letter-spacing: 3px;
+  margin-bottom: 24px;
+  text-transform: uppercase;
+}
+.search-row { display: flex; gap: 10px; }
+.search-row input {
+  flex: 1;
+  padding: 16px 22px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text);
+  font-family: 'Exo 2', sans-serif;
+  font-size: 1rem;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.search-row input:focus { border-color: var(--gold); }
+.search-row input::placeholder { color: var(--muted); }
+.btn-gold {
+  padding: 16px 28px;
+  background: var(--gold);
+  border: none; border-radius: 12px;
+  color: #000; font-family: 'Exo 2', sans-serif;
+  font-weight: 800; font-size: 1rem;
+  cursor: pointer; transition: all 0.2s;
+  white-space: nowrap;
+}
+.btn-gold:hover { transform: scale(1.05); background: #ffe033; }
+.error-msg {
+  margin-top: 16px;
+  padding: 12px 20px;
+  background: rgba(255,68,68,0.1);
+  border: 1px solid rgba(255,68,68,0.3);
+  border-radius: 10px;
+  color: var(--red);
+  font-size: 0.9rem;
+}
+.chips { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-top: 20px; }
+.chip {
+  padding: 6px 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 50px;
+  font-size: 0.8rem;
+  color: var(--muted);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.chip:hover { border-color: var(--gold); color: var(--gold); }
+</style>
+</head>
+<body>
+<div class="bg-grid"></div>
+<header>
+  <div class="logo">⚡ PokéArena</div>
+  <p class="tagline">Batalla • Info • Daño</p>
+</header>
+
+<nav class="nav">
+  <a class="nav-btn" href="/batalla">
+    <span class="icon">⚔️</span>Batalla 1v1
+  </a>
+  <a class="nav-btn" href="/calculadora">
+    <span class="icon">🧮</span>Calculadora
+  </a>
+</nav>
+
+<div class="search-section">
+  <h2>🔍 Buscar Pokémon</h2>
+  <form action="/pokemon" method="GET">
+    <div class="search-row">
+      <input type="text" name="nombre" placeholder="Nombre o número (ej: charizard, 25)" autofocus>
+      <button class="btn-gold" type="submit">Buscar</button>
+    </div>
+  </form>
+  {% if error %}<p class="error-msg">{{ error }}</p>{% endif %}
+  <div class="chips">
+    <span class="chip" onclick="fill('pikachu')">Pikachu</span>
+    <span class="chip" onclick="fill('charizard')">Charizard</span>
+    <span class="chip" onclick="fill('mewtwo')">Mewtwo</span>
+    <span class="chip" onclick="fill('gengar')">Gengar</span>
+    <span class="chip" onclick="fill('garchomp')">Garchomp</span>
+    <span class="chip" onclick="fill('lucario')">Lucario</span>
+  </div>
+</div>
+<script>
+function fill(v){ document.querySelector('input[name=nombre]').value=v; }
+</script>
+</body>
+</html>
